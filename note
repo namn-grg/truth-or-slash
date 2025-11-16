@@ -32,8 +32,8 @@ That’s enough to look fully functional, game-like, and social.
 2. Tech stack (recommended)
 
 Chain & contracts
-	•	ink! smart contracts on a Kusama parachain that supports pallet-contracts:
-	•	Shibuya (Astar testnet) for dev; Shiden (Kusama parachain) for deployment. ￼
+	•	ink! smart contracts on a substrate chain that supports pallet-contracts:
+	•	Paseo (Polkadot community testnet) for dev; graduate to Kusama/Polkadot once stable. ￼
 	•	Contract language: Rust + ink! (v5/v6). ￼
 	•	Tooling:
 	•	cargo-contract CLI to build/deploy contracts. ￼
@@ -238,7 +238,7 @@ You can literally walk your AI editor through these tasks one by one.
 Step 1 – Set up contract dev
 	1.	Install Rust + cargo-contract. ￼
 	2.	Start from the official ink! contract template. ￼
-	3.	Configure to deploy to Shibuya (or a local contracts node) for testing.
+	3.	Configure to deploy to Paseo (or a local contracts node) for testing.
 
 Step 2 – Implement DareMarket contract
 	1.	Define storage structs and enums (from 3.1).
@@ -272,7 +272,7 @@ Step 3 – Test contract
 Step 4 – Deploy to testnet
 	1.	cargo contract build → get .contract bundle. ￼
 	2.	Use Polkadot.js Apps or ink! UIs to:
-	•	Upload contract code to Shibuya.
+	•	Upload contract code to Paseo.
 	•	Instantiate with oracle = your_account.
 	3.	Manually test via UI:
 	•	Create dare.
@@ -284,7 +284,7 @@ Step 5 – Frontend bootstrapping
 	1.	Scaffold Next.js + TS + Tailwind project.
 	2.	Add wallet connection:
 	•	Use Polkadot{.js} extension / Talisman.
-	•	Setup PAPI or @polkadot/api with Shibuya endpoint. ￼
+	•	Setup PAPI or @polkadot/api with Paseo endpoint. ￼
 	3.	Generate contract bindings from the .contract metadata (PAPI or api-contract).
 
 Step 6 – Frontend features (minimal)

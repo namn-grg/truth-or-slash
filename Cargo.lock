@@ -231,7 +231,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dare-market"
+name = "dare_market"
 version = "0.1.0"
 dependencies = [
  "ink",

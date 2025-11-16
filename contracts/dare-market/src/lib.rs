@@ -1,4 +1,4 @@
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(not(feature = "std"), no_std, no_main)]
 
 #[ink::contract]
 mod dare_market {
@@ -134,7 +134,7 @@ mod dare_market {
                 result: None,
             };
 
-            self.dares.insert(&dare_id, &dare);
+            self.dares.insert(dare_id, &dare);
             self.next_dare_id = self
                 .next_dare_id
                 .checked_add(1)
@@ -160,12 +160,12 @@ mod dare_market {
 
             let existing = self
                 .believer_stakes
-                .get(&(dare_id, caller))
+                .get((dare_id, caller))
                 .unwrap_or_default();
             let updated = Self::safe_add(existing, amount)?;
-            self.believer_stakes.insert(&(dare_id, caller), &updated);
+            self.believer_stakes.insert((dare_id, caller), &updated);
 
-            self.dares.insert(&dare_id, &dare);
+            self.dares.insert(dare_id, &dare);
 
             self.env().emit_event(JoinedDare {
                 dare_id,
@@ -188,12 +188,12 @@ mod dare_market {
 
             let existing = self
                 .doubter_stakes
-                .get(&(dare_id, caller))
+                .get((dare_id, caller))
                 .unwrap_or_default();
             let updated = Self::safe_add(existing, amount)?;
-            self.doubter_stakes.insert(&(dare_id, caller), &updated);
+            self.doubter_stakes.insert((dare_id, caller), &updated);
 
-            self.dares.insert(&dare_id, &dare);
+            self.dares.insert(dare_id, &dare);
 
             self.env().emit_event(JoinedDare {
                 dare_id,
@@ -218,7 +218,7 @@ mod dare_market {
 
             dare.result = Some(fulfilled);
             dare.status = DareStatus::ClosedPendingPayout;
-            self.dares.insert(&dare_id, &dare);
+            self.dares.insert(dare_id, &dare);
 
             self.env().emit_event(DareResultSet { dare_id, fulfilled });
             Ok(())
@@ -227,7 +227,7 @@ mod dare_market {
         #[ink(message)]
         pub fn claim_reward(&mut self, dare_id: u64) -> DareResult<()> {
             let caller = self.env().caller();
-            if self.claimed.get(&(dare_id, caller)).unwrap_or(false) {
+            if self.claimed.get((dare_id, caller)).unwrap_or(false) {
                 return Err(DareError::AlreadyClaimed);
             }
 
@@ -246,10 +246,10 @@ mod dare_market {
                 return Err(DareError::NothingToClaim);
             }
 
-            self.claimed.insert(&(dare_id, caller), &true);
+            self.claimed.insert((dare_id, caller), &true);
             if dare.status == DareStatus::ClosedPendingPayout {
                 dare.status = DareStatus::Resolved;
-                self.dares.insert(&dare_id, &dare);
+                self.dares.insert(dare_id, &dare);
             }
 
             self.env()
@@ -265,18 +265,18 @@ mod dare_market {
 
         #[ink(message)]
         pub fn get_dare(&self, dare_id: u64) -> Option<Dare> {
-            self.dares.get(&dare_id)
+            self.dares.get(dare_id)
         }
 
         #[ink(message)]
         pub fn get_user_stake(&self, dare_id: u64, account: AccountId) -> (Balance, Balance) {
             let believer = self
                 .believer_stakes
-                .get(&(dare_id, account))
+                .get((dare_id, account))
                 .unwrap_or_default();
             let doubter = self
                 .doubter_stakes
-                .get(&(dare_id, account))
+                .get((dare_id, account))
                 .unwrap_or_default();
             (believer, doubter)
         }
@@ -324,7 +324,7 @@ mod dare_market {
         }
 
         fn load_dare(&self, dare_id: u64) -> DareResult<Dare> {
-            self.dares.get(&dare_id).ok_or(DareError::DareNotFound)
+            self.dares.get(dare_id).ok_or(DareError::DareNotFound)
         }
 
         fn claimable_stake(
@@ -337,7 +337,7 @@ mod dare_market {
             if fulfilled {
                 let believer = self
                     .believer_stakes
-                    .get(&(dare_id, account))
+                    .get((dare_id, account))
                     .unwrap_or_default();
                 let creator_stake = if account == dare.creator {
                     dare.creator_stake
@@ -350,7 +350,7 @@ mod dare_market {
             } else {
                 let stake = self
                     .doubter_stakes
-                    .get(&(dare_id, account))
+                    .get((dare_id, account))
                     .unwrap_or_default();
                 Ok((stake, dare.doubters_pool))
             }
@@ -365,7 +365,7 @@ mod dare_market {
                 return Err(DareError::NothingToClaim);
             }
             let product = lhs.checked_mul(rhs).ok_or(DareError::Overflow)?;
-            Ok(product / divisor)
+            product.checked_div(divisor).ok_or(DareError::Overflow)
         }
     }
 
