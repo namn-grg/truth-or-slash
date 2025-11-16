@@ -1,0 +1,4 @@
+[workspace]
+members = ["contracts/dare-market"]
+resolver = "2"
+
